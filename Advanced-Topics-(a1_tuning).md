@@ -2,6 +2,18 @@
 * Config option: `charge_rate_multiplier`
 * Default: 1.1
 
+When Batcontrol reaches the lowest point in the price curve, it determines which future hours exceed a minimum price threshold. For those hours, it retrieves the required Wh from the load profile, and those Wh are then recharged.
+
+Example:
+
+We are currently at a price of €0.30. We plan to recharge for two hours during which the price will exceed €0.35, and we will need 600 Wh and 400 Wh respectively. The battery is empty, so we recharge a total of 1,000 Wh. Because there are conversion losses, we use the charge_rate_multiplier to increase the charging power:
+
+``1,000 Wh * 1.1 = 1,100 W```
+
+With a multiplier value of 1.0, you may observe that the charging power ramps up over the course of the hour because the setpoints are reached too slowly. At a value of 1.5, the target is reached more quickly and then charging slows steadily as the hour progresses.
+
+![Example pic for different charge_rate_multiplier](https://villain.bitcave.cc/~strubel/batcontrol/charge_rate_multiplier.png)
+
 # Adjust Charging pricepoint
 * Config options:
   * `soften_price_difference_on_charging` ; true / false  - Enable / Disable
