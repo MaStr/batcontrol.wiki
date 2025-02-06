@@ -67,3 +67,31 @@ The **downside** is, that not each cent of saving is achieved.
 # Granularity in price calculations:
 * Config option: `round_price_digits`
 * Default: 4
+
+## round_price_digits
+
+**Config option**: `round_price_digits`  
+**Default**: `4`
+
+This option defines how many decimal places the algorithm uses when comparing electricity prices. By default, Batcontrol rounds prices to 4 decimal places (e.g., `0.30345` becomes `0.3035`). Since Batcontrol relies on precise comparisons (e.g., "greater than" or "less than") to determine when to charge or discharge the battery, the number of decimal places can significantly affect how it perceives small price differences.
+
+### Why Does It Matter?
+
+- **Higher Precision (more decimal places)**  
+  If you increase `round_price_digits`, Batcontrol will consider smaller price differences. This can lead to more frequent adjustments if tiny price variations cause the algorithm to switch between charging and not charging.
+
+- **Lower Precision (fewer decimal places)**  
+  If you decrease `round_price_digits`, Batcontrol ignores subtle fluctuations below that rounding threshold. As a result, the algorithm behaves more conservatively and won't react to very small price movements.
+
+### Example
+
+- **4 decimal places (default)**  
+  - A price of `0.30345 €/kWh` is rounded to `0.3035 €/kWh`.
+  - A price of `0.30344 €/kWh` is rounded to `0.3034 €/kWh`.
+  - The difference (`0.3035 - 0.3034`) is `0.0001 €/kWh`. 
+
+- **2 decimal places**  
+  - Both `0.30345 €/kWh` and `0.30344 €/kWh` become `0.30 €/kWh`.
+  - The difference disappears, so Batcontrol sees them as the same price.
+
+By adjusting `round_price_digits`, you can fine-tune how sensitive Batcontrol is to minor variations in the price curve. If your tariff data is very precise and you want every tiny fluctuation to matter, use more decimal places. If you prefer a more stable, less reactive charging strategy, you can reduce the decimal precision.
