@@ -30,7 +30,7 @@ By default, Batcontrol checks:
 ```python
 found_lower_price = future_price <= current_price
 ```
-This means that any future price that is lower or equal to the current price (current_price) is considered cheaper, and Batcontrol adjusts its evaluation period accordingly. The result is, that *only* at the lowest point, batcontrol searches for possible price-targets, which needs to be covered by energy stored in the battery.
+This means that any future price that is lower or equal to the current price (current_price) is considered cheaper, and Batcontrol adjusts its evaluation period accordingly. The result is, that **only** at the lowest point, batcontrol searches for possible price-targets, which needs to be covered by energy stored in the battery.
 
 ### How the Soften Mechanism Works
 
@@ -40,7 +40,7 @@ When you enable `soften_price_difference_on_charging` (by setting it to True), B
 modified_price = current_price - min_price_difference / self.soften_price_difference_on_charging_factor
 found_lower_price = future_price <= modified_price
 ```
-*Key idea:* The code requires the future price to be lower than a slightly reduced threshold (modified_price) before treating it as “cheaper.” In other words, batcontrol will only stop evaluating (the current price window) if the future price is truly lower by some margin—rather than just marginally lower.
+**Key idea:** The code requires the future price to be lower than a slightly reduced threshold (modified_price) before treating it as “cheaper.” In other words, batcontrol will only stop evaluating (the current price window) if the future price is truly lower by some margin—rather than just marginally lower.
 
 ### Example
 
@@ -58,11 +58,11 @@ modified_price = current_price - min_price_difference / self.soften_price_differ
               = 0.30 - 0.01
               = 0.29
 ```
-Now, a future price will only be considered “cheaper” if it's *less than or equal* to `€0.29/kWh`. If the next hour’s price is `€0.295/kWh` (which is indeed lower than `€0.30/kWh`), Batcontrol *will not* count it as cheap enough to interrupt the current evaluation period—because `€0.295` is still higher than `€0.29.
+Now, a future price will only be considered “cheaper” if it's **less than or equal** to `€0.29/kWh`. If the next hour’s price is `€0.295/kWh` (which is indeed lower than `€0.30/kWh`), Batcontrol **will not** count it as cheap enough to interrupt the current evaluation period—because `€0.295` is still higher than `€0.29.
 
-Without `soften_price_difference_on_charging`, Batcontrol would see €0.295 as cheaper than €0.30, so it does not evaluate for chasing a marginally lower price. By introducing this “softening” factor, we allow batcontrol to decide earlier how much energy needs to be charged. This helps in scenarions where the *battery can not be charged to maximum within one hour*. It ensures Batcontrol waits for a more significant price drop before adjusting its strategy, too.
+Without `soften_price_difference_on_charging`, Batcontrol would see €0.295 as cheaper than €0.30, so it does not evaluate for chasing a marginally lower price. By introducing this “softening” factor, we allow batcontrol to decide earlier how much energy needs to be charged. This helps in scenarios where the **battery can not be charged to maximum within one hour**. It ensures Batcontrol waits for a more significant price drop before adjusting its strategy, too.
 
-The *downside* is, that not each Cent of saving is achieved.
+The **downside** is, that not each cent of saving is achieved.
 
 # Granularity in price calculations:
 * Config option: `round_price_digits`
