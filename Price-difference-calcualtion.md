@@ -2,6 +2,8 @@
 
 In [Issue #84](https://github.com/muexxl/batcontrol/issues/84), the idea arose to make the parameter `min_price_difference` more flexible. Originally, it was a fixed absolute value, like `€0.03`, meaning Batcontrol would only consider future prices “high enough” if they exceeded the current price by at least `€0.03`. However, when prices vary a lot (e.g., from `€0.20` to `€1.00`), a fixed amount may not always make sense.
 
+This feature is introduced in version 0.4.0, but defaults to `0%` (disabled).
+
 ### How It Works
 
 1. **Absolute threshold** (`min_price_difference`)  
