@@ -65,3 +65,28 @@ If you have an obstructed horizon, you can add a horizon modifier:
 ```
 
 ## Solarprognose.de
+Solarprognose offers a free tier for installations below 10KW. Currently, larger tiers are available for free, but this may change. The provider is asking for donations. You need to register on their website and enter you installation. With using the provided API key, you can run batcontrol with following configuration:
+
+```
+solar_forecast_provider: solarprognose
+pvinstallations:
+  - name: Haus #name
+    apikey: 44k4j5j5j5j5j6j6j6j6j6j6j6j6j6j6j6j6
+```
+This configuration delivers the forecast for the first defined location. The API provider asks to add `project: <your@email.com>` as an additional parameter, that he can contact a person in case of issues.
+
+In addition you can change the algorithm using:
+
+```
+pvinstallations:
+  - name: Haus #name
+    apikey: 44k4j5j5j5j5j6j6j6j6j6j6j6j6j6j6j6j6
+    algorithm: own-v1 # (Default is 'mosmix')
+```
+
+If you run multiple installations with you account or want to split up forecasts for reasons, you can use the ITEM and ID syntax.
+
+* item: <location|inverter|module_field>
+* token: <item token>
+
+For further details see: [API description|(https://www.solarprognose.de/web/de/solarprediction/page/api)
