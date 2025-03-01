@@ -28,3 +28,5 @@ csv needs to be in config folder
 `2025-03-01 18:43:35 INFO [FC Cons] the hourly values from the load profile are scaled with a factor of 1.40 to match the annual consumption of 4500 kWh`
 
 fields: `month,weekday,hour,energy` (energy in Wh)
+
+`month(1..12), weekday(0..6, 0-Monday), hour(0..24) and Energy in Wh`
