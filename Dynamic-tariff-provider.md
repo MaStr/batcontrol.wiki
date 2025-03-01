@@ -13,7 +13,7 @@ You need to get an API Key from https://developer.tibber.com/ , which looks like
 utility:
   type: tibber 
   apikey: YOUR-PASSWORD
-``
+```
 
 
 ## awattar
