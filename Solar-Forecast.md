@@ -100,7 +100,7 @@ evcc is able to collect its own PV forecast, which can be obtained via REST API.
 solar_forecast_provider: evcc-solar
 pvinstallations:
   - name: Haus #name
-    apikey: http://evcc.local:7070/api/tariff/solar
+    url: http://evcc.local:7070/api/tariff/solar
 
 ```
 
