@@ -2,6 +2,7 @@ The following providers are currently available:
 
 * [Forecast Solar](https://forecast.solar/)
 * [Solarprognose.de](https://www.solarprognose.de) - since 0.5.0
+* local evcc instance - since 0.5.3
 
 Multiple Installations can be entered, like this:
 
@@ -90,3 +91,16 @@ If you run multiple installations with you account or want to split up forecasts
 * token: <item token>
 
 For further details see: [API description|(https://www.solarprognose.de/web/de/solarprediction/page/api)
+
+## Local evcc instance
+evcc is able to collect its own PV forecast, which can be obtained via REST API. batcontrol can make use of that.
+
+
+```
+solar_forecast_provider: evcc-solar
+pvinstallations:
+  - name: Haus #name
+    apikey: http://evcc.local:7070/api/tariff/solar
+
+```
+
