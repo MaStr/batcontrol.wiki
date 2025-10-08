@@ -109,6 +109,10 @@ Based on the forecasts and current battery state, batcontrol puts your inverter 
 - Maximum SOC for grid charging
 - Must be lower than discharge limit to prevent oscillation
 
+**`min_recharge_amount`** (default: 100Wh) (since 0.5.3)
+- Minimum amount of energy that is needed to be recharged before starting to recharge.
+- That prevents ditching between discharge + recharge on an increasing price situation. 
+
 ### Safety Constraints
 
 The system validates configuration to prevent problematic behavior:
