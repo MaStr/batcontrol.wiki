@@ -43,4 +43,4 @@ utility:
   type: evcc
   url: http://evcc.local:7070/api/tariff/grid
 ```
-You may need to adjust hostname + port for your setup.
+You may need to adjust hostname + port for your setup. If evcc is running under HomeAssistant, you should you either `http://homeassistant:7070/api/tariff/grid` or `http://<homeassistant-ip>:7070/api/tariff/grid`
