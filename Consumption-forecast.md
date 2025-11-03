@@ -98,7 +98,7 @@ The HomeAssistant API method provides **dynamic consumption forecasting** based 
 consumption_forecast:
   type: homeassistant-api
   homeassistant_api:
-    base_url: http://homeassistant.local:8123  # Your HomeAssistant URL
+    base_url: ws://homeassistant.local:8123   # Your HomeAssistant URL
     apitoken: YOUR_LONG_LIVED_ACCESS_TOKEN     # Long-Lived Access Token
     entity_id: sensor.energy_consumption        # Entity ID with consumption data
     history_days: [-7, -14, -21]               # Days to look back (negative values)
@@ -113,7 +113,7 @@ consumption_forecast:
 
 | Parameter | Description | Example |
 |-----------|-------------|---------|
-| `base_url` | HomeAssistant URL (http:// or https://) | `http://homeassistant.local:8123` |
+| `base_url` | HomeAssistant URL (ws is correct)  | `ws://homeassistant.local:8123` |
 | `apitoken` | Long-Lived Access Token from HomeAssistant | `eyJ0eXAiOiJKV1Qi...` |
 | `entity_id` | Entity ID tracking consumption (must have long-term statistics) | `sensor.energy_consumption` |
 
@@ -232,7 +232,7 @@ python test_homeassistant_forecast.py
 Edit the configuration section in the script:
 
 ```python
-HOMEASSISTANT_URL = "http://homeassistant.local:8123"
+HOMEASSISTANT_URL = "ws://homeassistant.local:8123"
 HOMEASSISTANT_TOKEN = "YOUR_LONG_LIVED_ACCESS_TOKEN"
 ENTITY_ID = "sensor.energy_consumption"
 HISTORY_DAYS = [-7, -14, -21]
@@ -312,7 +312,7 @@ history_weights: [3, 2, 1]         # 3 elements
 consumption_forecast:
   type: homeassistant-api
   homeassistant_api:
-    base_url: http://homeassistant.local:8123
+    base_url: ws://homeassistant.local:8123
     apitoken: YOUR_TOKEN
     entity_id: sensor.energy_consumption
     multiplier: 1000  # Convert kWh to Wh
@@ -403,7 +403,7 @@ consumption_forecast:
 consumption_forecast:
   type: homeassistant-api
   homeassistant_api:
-    base_url: http://192.168.1.100:8123
+    base_url: ws://192.168.1.100:8123
     apitoken: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...
     entity_id: sensor.house_energy_total
     history_days: [-7, -14, -21]
@@ -418,7 +418,7 @@ consumption_forecast:
 consumption_forecast:
   type: homeassistant-api
   homeassistant_api:
-    base_url: http://homeassistant.local:8123
+    base_url: ws://homeassistant.local:8123
     apitoken: your_token_here
     entity_id: sensor.energy_consumption
     history_days: [-7, -14, -21]
@@ -433,7 +433,7 @@ consumption_forecast:
 consumption_forecast:
   type: homeassistant-api
   homeassistant_api:
-    base_url: http://homeassistant.local:8123
+    base_url: ws://homeassistant.local:8123
     apitoken: your_token_here
     entity_id: sensor.energy_consumption
     history_days: [-1, -2, -3]  # Only last 3 days
