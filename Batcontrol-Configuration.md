@@ -54,3 +54,19 @@ max_logfile_size: 200 #Kb
 ```
 Amount of logsize bevore a logswitch is applied. The logs switches from log.1 to log.2 and back. Each file will be the size of `max_logfile_size`. This is used to avoid a filling up disk.
 
+## Batcontrol alogrithm configuration
+
+```
+battery_control:
+  min_price_difference: 0.05 
+  min_price_difference_rel: 0.10
+  always_allow_discharge_limit: 0.90
+  max_charging_from_grid_limit: 0.89
+  min_recharge_amount: 100          
+```
+Details about the Price configuration can be found on [price difference calculation](https://github.com/muexxl/batcontrol/wiki/Price-difference-calcualtion) page.
+`always_allow_discharge_limit` & `max_charging_from_grid_limit` is explained [here](https://github.com/muexxl/batcontrol/wiki/How-batcontrol-works).
+
+![Picture of different parameters on battery soc](https://camo.githubusercontent.com/95792e6b6a1da990e2468613cefbcda7cdc53c0805b0ccc9768c3ab2eac013c1/68747470733a2f2f76696c6c61696e2e626974636176652e63632f7e7374727562656c2f626174636f6e74726f6c2f626174746572795f6c696d6974735f706172616d657465722e706e67)
+
+`min_recharge_amount` controls the minimum amount of Wh is needed to be recharged before batcontrol activates battery charging.
