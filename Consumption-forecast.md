@@ -7,7 +7,7 @@ Batcontrol uses consumption forecasting to predict your household's energy usage
 Batcontrol supports two methods for consumption forecasting:
 
 1. **CSV** - Static load profile based on typical consumption patterns
-2. **HomeAssistant API** - Dynamic forecast based on your actual historical consumption data
+2. **HomeAssistant API** - (Since 0.5.4) Dynamic forecast based on your actual historical consumption data
 
 ---
 
@@ -101,8 +101,8 @@ consumption_forecast:
     base_url: ws://homeassistant.local:8123   # Your HomeAssistant URL
     apitoken: YOUR_LONG_LIVED_ACCESS_TOKEN     # Long-Lived Access Token
     entity_id: sensor.energy_consumption        # Entity ID with consumption data
-    history_days: [-7, -14, -21]               # Days to look back (negative values)
-    history_weights: [1, 1, 1]                 # Weight for each history period (1-10)
+    history_days: "-7;-14;-21"               # Days to look back (negative values)
+    history_weights: "1,1,1"                 # Weight for each history period (1-10)
     cache_ttl_hours: 48.0                      # Cache duration in hours
     multiplier: 1.0                             # Forecast adjustment multiplier
 ```
@@ -121,8 +121,8 @@ consumption_forecast:
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `history_days` | `[-7, -14, -21]` | List of day offsets to fetch historical data. Negative values = days in the past. |
-| `history_weights` | `[1, 1, 1]` | Weight for each history period (1-10). Higher = more influence. Must match length of `history_days`. |
+| `history_days` | `"-7;-14;-21"` | List of day offsets to fetch historical data. Negative values = days in the past. |
+| `history_weights` | `"1;1;1"` | Weight for each history period (1-10). Higher = more influence. Must match length of `history_days`. |
 | `cache_ttl_hours` | `48.0` | How long to cache computed statistics (in hours) |
 | `multiplier` | `1.0` | Global multiplier for all forecast values. Use `1.1` for +10%, `0.9` for -10% |
 
@@ -159,15 +159,15 @@ The `history_weights` parameter allows you to give more importance to recent dat
 
 **Example 1: Equal weighting**
 ```yaml
-history_days: [-7, -14, -21]
-history_weights: [1, 1, 1]
+history_days: "-7;-14;-21"
+history_weights: "1;1;1"
 ```
 All three weeks have equal influence (33.3% each).
 
 **Example 2: Recent data preferred**
 ```yaml
-history_days: [-7, -14, -21]
-history_weights: [3, 2, 1]
+history_days: "-7;-14;-21"
+history_weights: "3;2;1"
 ```
 - Last week: 50% influence (3/6)
 - Two weeks ago: 33% influence (2/6)
@@ -175,8 +175,8 @@ history_weights: [3, 2, 1]
 
 **Example 3: Short-term forecast**
 ```yaml
-history_days: [-1, -2, -3]
-history_weights: [3, 2, 1]
+history_days: "-1;-2;-3"
+history_weights: "3;2;1"
 ```
 Uses only the last 3 days for very dynamic forecasting.
 
@@ -288,8 +288,8 @@ The script will:
 
 **Solution:** Ensure both lists have the same number of elements:
 ```yaml
-history_days: [-7, -14, -21]      # 3 elements
-history_weights: [3, 2, 1]         # 3 elements
+history_days: "-7;-14;-21"      # 3 elements
+history_weights: "3;2;1"         # 3 elements
 ```
 
 **Problem:** "History weights must be between 1 and 10"
@@ -306,7 +306,7 @@ history_weights: [3, 2, 1]         # 3 elements
 
 **Problem:** Forecast values are 1000x too small (sensor reports in kWh instead of Wh)
 
-**Solution:** If your HomeAssistant sensor reports energy in **kWh** instead of **Wh** (Watt-hours), you need to adjust the `multiplier` parameter to convert the values:
+**Solution:** Batcontrol should detect the conversion unit and apply a multiplier for itsef. If your HomeAssistant sensor reports energy in **kWh** instead of **Wh** (Watt-hours), you need to adjust the `multiplier` parameter to convert the values:
 
 ```yaml
 consumption_forecast:
@@ -406,8 +406,8 @@ consumption_forecast:
     base_url: ws://192.168.1.100:8123
     apitoken: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...
     entity_id: sensor.house_energy_total
-    history_days: [-7, -14, -21]
-    history_weights: [1, 1, 1]
+    history_days: "-7;-14;-21"
+    history_weights: "1;1;1"
     cache_ttl_hours: 48.0
     multiplier: 1.0
 ```
@@ -421,8 +421,8 @@ consumption_forecast:
     base_url: ws://homeassistant.local:8123
     apitoken: your_token_here
     entity_id: sensor.energy_consumption
-    history_days: [-7, -14, -21]
-    history_weights: [3, 2, 1]  # Recent week has most influence
+    history_days: "-7;-14;-21"
+    history_weights: "3;2;1"  # Recent week has most influence
     cache_ttl_hours: 24.0
     multiplier: 1.1  # Increase forecast by 10%
 ```
@@ -436,8 +436,8 @@ consumption_forecast:
     base_url: ws://homeassistant.local:8123
     apitoken: your_token_here
     entity_id: sensor.energy_consumption
-    history_days: [-1, -2, -3]  # Only last 3 days
-    history_weights: [5, 3, 2]   # Yesterday has most weight
+    history_days: "-1;-2;-3"  # Only last 3 days
+    history_weights: "5;3;2"   # Yesterday has most weight
     cache_ttl_hours: 12.0        # Shorter cache
     multiplier: 1.0
 ```
