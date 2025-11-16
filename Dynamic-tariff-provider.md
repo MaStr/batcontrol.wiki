@@ -59,3 +59,5 @@ utility:
   fees: 0.15    # Depends on you Netzendgeld
   markup: 0.00  # Depends on you aWATTar contract
 ```
+
+To enable the paid 96h forecast, use type: energyforecast_96
