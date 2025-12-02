@@ -49,10 +49,16 @@ inverter:
   user: customer #customer or technician lowercase only!!
   password: YOUR-PASSWORD #
   max_grid_charge_rate: 5000 # Watt
+  fronius_inverter_id: '1' # Optional: ID of the inverter in Fronius API (default: '1') (ab 0.5.6)
+  fronius_controller_id: '0' # Optional: ID of the controller in Fronius API (default: '0') (ab 0.5.6)
 ```
 
+### Additional Parameters (since 0.5.6)
+- **fronius_inverter_id**: Optional parameter to specify the inverter ID in the Fronius API. Default is '1'.
+- **fronius_controller_id**: Optional parameter to specify the controller ID in the Fronius API. Default is '0'.
 
-## testdriver
+
+## dummy
 This option is for testing purposes only
 
 *** Sample needs to be added ***
