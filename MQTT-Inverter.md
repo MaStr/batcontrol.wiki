@@ -13,7 +13,7 @@ The MQTT inverter driver uses batcontrol's shared MQTT connection (configured in
 
 ## Topic Structure
 
-All topics follow the pattern: `<batcontrol_base_topic>/inverter/$num/<subtopic>`
+All topics follow the pattern: `<batcontrol_base_topic>/inverters/$num/<subtopic>`
 
 Where:
 - `<batcontrol_base_topic>` is the MQTT base topic from your main MQTT configuration
@@ -21,8 +21,8 @@ Where:
 - `<subtopic>` is the specific status or command topic
 
 **Example:** If your base_topic is "batcontrol" and inverter number is 0, topics would be:
-- `batcontrol/inverter/0/status/soc`
-- `batcontrol/inverter/0/command/mode`
+- `batcontrol/inverters/0/status/soc`
+- `batcontrol/inverters/0/command/mode`
 
 ## Status Topics (Inverter → batcontrol)
 
@@ -96,7 +96,7 @@ inverter:
 | `min_soc` | No | 5 | Minimum State of Charge in % |
 | `max_soc` | No | 100 | Maximum State of Charge in % |
 | `cache_ttl` | No | 120 | Cache TTL for SOC values in seconds |
-| `base_topic` | No | `<mqtt.base_topic>/inverter/<num>` | Custom base topic for inverter MQTT messages |
+| `base_topic` | No | `<mqtt.base_topic>/inverters/<num>` | Custom base topic for inverter MQTT messages |
 
 ## External Bridge Requirements
 
@@ -130,7 +130,7 @@ MQTT_BROKER = "192.168.1.100"
 MQTT_PORT = 1883
 MQTT_USER = "batcontrol"
 MQTT_PASSWORD = "secret"
-BASE_TOPIC = "batcontrol/inverter/0"
+BASE_TOPIC = "batcontrol/inverters/0"
 
 def on_connect(client, userdata, flags, rc):
     """Called when connected to MQTT broker"""
