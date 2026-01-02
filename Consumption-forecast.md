@@ -101,6 +101,7 @@ consumption_forecast:
     base_url: ws://homeassistant.local:8123   # Your HomeAssistant URL
     apitoken: YOUR_LONG_LIVED_ACCESS_TOKEN     # Long-Lived Access Token
     entity_id: sensor.energy_consumption        # Entity ID with consumption data
+    sensor_unit: auto                           # Options: 'auto', 'Wh', or 'kWh' (since 0.5.7)
     history_days: "-7;-14;-21"               # Days to look back (negative values)
     history_weights: "1,1,1"                 # Weight for each history period (1-10)
     cache_ttl_hours: 48.0                      # Cache duration in hours
@@ -121,6 +122,7 @@ consumption_forecast:
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
+| `sensor_unit` | `auto` | **Since 0.5.7**: Sensor unit configuration. Options: `'auto'` (auto-detect), `'Wh'`, or `'kWh'`. Set to `'Wh'` or `'kWh'` to skip auto-detection (faster startup, recommended for large HA installations). |
 | `history_days` | `"-7;-14;-21"` | List of day offsets to fetch historical data. Negative values = days in the past. |
 | `history_weights` | `"1;1;1"` | Weight for each history period (1-10). Higher = more influence. Must match length of `history_days`. |
 | `cache_ttl_hours` | `48.0` | How long to cache computed statistics (in hours) |
@@ -134,6 +136,39 @@ consumption_forecast:
 4. Click **"Create Token"**
 5. Give it a name (e.g., "Batcontrol")
 6. Copy the token (you won't be able to see it again!)
+
+### Sensor Unit Configuration (Since 0.5.7)
+
+The `sensor_unit` parameter controls how batcontrol detects the unit of measurement for your consumption sensor.
+
+**Options:**
+- `auto` (default) - Automatically detect unit by querying HomeAssistant
+- `Wh` - Sensor reports in Watt-hours (no conversion needed)
+- `kWh` - Sensor reports in Kilowatt-hours (values multiplied by 1000)
+
+**When to use explicit configuration (`Wh` or `kWh`):**
+- **Large HomeAssistant installations** with many entities (faster startup, avoids "message too big" errors)
+- **Performance optimization** - skips the auto-detection query on every startup
+- **Consistent behavior** - eliminates the need to fetch all entity states
+
+**How to check your sensor's unit:**
+1. Open HomeAssistant → Developer Tools → States
+2. Find your entity (e.g., `sensor.energy_consumption`)
+3. Check the `unit_of_measurement` attribute
+4. Set `sensor_unit` accordingly in your configuration
+
+**Example:**
+```yaml
+consumption_forecast:
+  type: homeassistant-api
+  homeassistant_api:
+    base_url: ws://homeassistant.local:8123
+    apitoken: YOUR_TOKEN
+    entity_id: sensor.energy_consumption
+    sensor_unit: kWh  # Explicit configuration - faster startup!
+```
+
+**Note:** If you're unsure, leave it as `auto` (default). Batcontrol will automatically detect the correct unit.
 
 ### Entity Requirements
 
@@ -268,6 +303,30 @@ The script will:
 - Check if the token has been revoked in HomeAssistant
 - Create a new Long-Lived Access Token
 
+**Problem:** "ConnectionClosedError: sent 1009 (message too big)" or "websockets.exceptions.ConnectionClosedError: frame exceeds limit"
+
+**Solution (Since 0.5.7):**
+This error occurs when your HomeAssistant instance has many entities (sensors, lights, automations, etc.) and the response exceeds the WebSocket size limit during auto-detection.
+
+**Quick Fix:** Set the `sensor_unit` parameter explicitly to skip auto-detection:
+```yaml
+consumption_forecast:
+  type: homeassistant-api
+  homeassistant_api:
+    base_url: ws://homeassistant.local:8123
+    apitoken: YOUR_TOKEN
+    entity_id: sensor.energy_consumption
+    sensor_unit: kWh  # or 'Wh' depending on your sensor
+```
+
+**How to determine your sensor unit:**
+1. Open HomeAssistant → Developer Tools → States
+2. Find your entity (e.g., `sensor.energy_consumption`)
+3. Check the `unit_of_measurement` attribute
+4. Use `kWh` if it shows "kWh", or `Wh` if it shows "Wh"
+
+**Technical details:** Batcontrol 0.5.7+ uses a 4MB WebSocket frame limit (up from 1MB) and allows you to skip the auto-detection query entirely by configuring the sensor unit explicitly.
+
 **Problem:** "No statistics data returned for entity"
 
 **Solution:**
@@ -304,29 +363,26 @@ history_weights: "3;2;1"         # 3 elements
 - Check cache TTL - try reducing it temporarily
 - Enable DEBUG logging to see detailed fetch information
 
-**Problem:** Forecast values are 1000x too small (sensor reports in kWh instead of Wh)
+**Problem:** Forecast values are too small or too large
 
-**Solution:** Batcontrol should detect the conversion unit and apply a multiplier for itsef. If your HomeAssistant sensor reports energy in **kWh** instead of **Wh** (Watt-hours), you need to adjust the `multiplier` parameter to convert the values:
+**Solution (Since 0.5.7):** 
+Batcontrol automatically detects whether your sensor reports in Wh or kWh and applies the correct conversion. If values are incorrect:
 
+1. **Check auto-detection:** Let batcontrol auto-detect (default `sensor_unit: auto`)
+2. **Verify sensor unit:** Check your sensor's `unit_of_measurement` in HomeAssistant
+3. **Set explicitly:** If auto-detection fails, set `sensor_unit` manually:
+   ```yaml
+   sensor_unit: kWh  # if sensor reports in kWh
+   # or
+   sensor_unit: Wh   # if sensor reports in Wh
+   ```
+
+**Legacy workaround (before 0.5.7):** If auto-detection is not available, use the `multiplier` parameter:
 ```yaml
-consumption_forecast:
-  type: homeassistant-api
-  homeassistant_api:
-    base_url: ws://homeassistant.local:8123
-    apitoken: YOUR_TOKEN
-    entity_id: sensor.energy_consumption
-    multiplier: 1000  # Convert kWh to Wh
+multiplier: 1000  # Convert kWh to Wh (if sensor reports in kWh)
 ```
 
-**How to check your sensor's unit:**
-1. Open HomeAssistant
-2. Go to Developer Tools → States
-3. Find your entity (e.g., `sensor.energy_consumption`)
-4. Check the `unit_of_measurement` attribute
-5. If it shows `kWh`, set `multiplier: 1000`
-6. If it shows `Wh`, use `multiplier: 1.0` (default)
-
-**Note:** Batcontrol expects all consumption values in Wh (Watt-hours) internally. The multiplier ensures proper conversion regardless of your sensor's unit.
+**Note:** Batcontrol expects all consumption values in Wh (Watt-hours) internally.
 
 ---
 
@@ -406,13 +462,14 @@ consumption_forecast:
     base_url: ws://192.168.1.100:8123
     apitoken: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...
     entity_id: sensor.house_energy_total
+    sensor_unit: auto  # Auto-detect (default)
     history_days: "-7;-14;-21"
     history_weights: "1;1;1"
     cache_ttl_hours: 48.0
     multiplier: 1.0
 ```
 
-### Example 3: HomeAssistant with Recent Data Preferred
+### Example 3: HomeAssistant with Explicit Unit (Recommended for Large Installations)
 
 ```yaml
 consumption_forecast:
@@ -421,6 +478,7 @@ consumption_forecast:
     base_url: ws://homeassistant.local:8123
     apitoken: your_token_here
     entity_id: sensor.energy_consumption
+    sensor_unit: kWh  # Explicit unit - faster startup, no auto-detection needed
     history_days: "-7;-14;-21"
     history_weights: "3;2;1"  # Recent week has most influence
     cache_ttl_hours: 24.0
@@ -436,6 +494,7 @@ consumption_forecast:
     base_url: ws://homeassistant.local:8123
     apitoken: your_token_here
     entity_id: sensor.energy_consumption
+    sensor_unit: Wh  # Explicit unit for optimal performance
     history_days: "-1;-2;-3"  # Only last 3 days
     history_weights: "5;3;2"   # Yesterday has most weight
     cache_ttl_hours: 12.0        # Shorter cache
