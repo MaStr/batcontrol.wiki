@@ -2,12 +2,29 @@ This is the main control logic configuration:
 
 ```
 timezone: Europe/Berlin #your time zone. not optional.
+time_resolution_minutes: 60 # Time resolution for forecasts: 15 (quarter-hourly) or 60 (hourly). Default: 60
 loglevel: debug
 logfile_enabled: true
 log_everything: false # if false debug messages from fronius.auth and urllib3.connectionpool will be suppressed
 max_logfile_size: 200 #kB
 logfile_path: logs/batcontrol.log
 ```
+
+## Time Resolution (with 0.6.0)
+```
+time_resolution_minutes: 60
+```
+This parameter controls the time resolution for all forecasts (solar production, consumption, and electricity prices). Valid values are:
+* **60** (default) - Hourly intervals, backward compatible, lower memory usage
+* **15** - Quarter-hourly intervals, higher accuracy for dynamic tariffs, 4x more data points
+
+**Recommendation**: Use **15 minutes** if your dynamic tariff provider offers quarter-hourly prices (e.g., some Tibber or energyforecast.de plans). Use **60 minutes** for standard hourly tariffs or if you want to minimize resource usage.
+
+**Technical Details**:
+- 15-min mode: 192 intervals per 48 hours (~8 KB per forecast)
+- 60-min mode: 48 intervals per 48 hours (~2 KB per forecast)
+- All forecast providers automatically adapt to the configured resolution
+- MQTT topics publish data at the configured interval
 
 ## Timezone
 This parameter is used to calculate the correct time for your location, as some datasources deliver UTC based timeslots.
