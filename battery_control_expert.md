@@ -100,9 +100,9 @@ By adjusting `round_price_digits`, you can fine-tune how sensitive Batcontrol is
 * Config option: `production_offset_percent`
 * Default: 1.0
 
-## production_offset_percent
+## production_offset_percent (since 0.6.1)
 
-**Config option**: `production_offset_percent`  
+**Config option**: `production_offset_percent`
 **Default**: `1.0`
 
 This option allows you to adjust the solar production forecast by a percentage multiplier. This is particularly useful for scenarios where your actual solar production differs systematically from the forecast—such as during winter months when solar panels may be partially covered with snow, or when dust/dirt affects panel efficiency.
