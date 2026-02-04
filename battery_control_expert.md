@@ -95,3 +95,73 @@ This option defines how many decimal places the algorithm uses when comparing el
   - The difference disappears, so Batcontrol sees them as the same price.
 
 By adjusting `round_price_digits`, you can fine-tune how sensitive Batcontrol is to minor variations in the price curve. If your tariff data is very precise and you want every tiny fluctuation to matter, use more decimal places. If you prefer a more stable, less reactive charging strategy, you can reduce the decimal precision.
+
+# Adjust Solar Production Forecast
+* Config option: `production_offset_percent`
+* Default: 1.0
+
+## production_offset_percent
+
+**Config option**: `production_offset_percent`  
+**Default**: `1.0`
+
+This option allows you to adjust the solar production forecast by a percentage multiplier. This is particularly useful for scenarios where your actual solar production differs systematically from the forecast—such as during winter months when solar panels may be partially covered with snow, or when dust/dirt affects panel efficiency.
+
+### How It Works
+
+The `production_offset_percent` parameter multiplies the entire solar production forecast. For example:
+
+- `1.0` = 100% of the forecast (no adjustment, default behavior)
+- `0.8` = 80% of the forecast (20% reduction, useful for winter/snow conditions)
+- `1.2` = 120% of the forecast (20% increase)
+- `0.5` = 50% of the forecast (50% reduction)
+
+The adjusted forecast is then used throughout Batcontrol's decision-making logic, affecting:
+- Charging recommendations based on solar production
+- Battery discharge decisions
+- Grid charging evaluations
+
+### Use Cases
+
+**Winter Mode (Snow Coverage)**
+```yaml
+battery_control_expert:
+  production_offset_percent: 0.7  # Reduce forecast to 70% during winter
+```
+If panels are covered with snow, actual production may be 20-30% lower than the forecast. Using `0.7` helps Batcontrol make more conservative charging decisions and avoid over-discharging the battery when the predicted solar energy doesn't materialize.
+
+**Panel Degradation or Dirt**
+```yaml
+battery_control_expert:
+  production_offset_percent: 0.95  # 5% reduction for degraded panels
+```
+Over time, solar panels degrade slightly. If your panels are particularly dirty or aged, you can apply a small reduction factor.
+
+**High-Efficiency Summer**
+```yaml
+battery_control_expert:
+  production_offset_percent: 1.05  # 5% increase during peak summer
+```
+In optimal conditions, your system might consistently outperform forecasts. A slight increase can help maximize battery charging from available solar energy.
+
+### Example Impact
+
+Assume:
+- Forecasted solar production: 5,000 W
+- `production_offset_percent: 0.8` (winter mode)
+
+Then:
+- **Adjusted forecast**: 5,000 W × 0.8 = 4,000 W
+- Batcontrol will base its decisions on 4,000 W instead of 5,000 W
+
+This conservative approach prevents Batcontrol from over-planning battery discharge based on overly optimistic solar forecasts.
+
+### Logging
+
+When `production_offset_percent` differs from `1.0`, Batcontrol logs the adjustment:
+
+```
+Production forecast adjusted by 80% (factor: 0.8)
+```
+
+This helps you verify that your offset setting is being applied correctly.

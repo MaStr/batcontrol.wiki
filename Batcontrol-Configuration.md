@@ -87,3 +87,24 @@ Details about the Price configuration can be found on [price difference calculat
 ![Picture of different parameters on battery soc](https://camo.githubusercontent.com/95792e6b6a1da990e2468613cefbcda7cdc53c0805b0ccc9768c3ab2eac013c1/68747470733a2f2f76696c6c61696e2e626974636176652e63632f7e7374727562656c2f626174636f6e74726f6c2f626174746572795f6c696d6974735f706172616d657465722e706e67)
 
 `min_recharge_amount` controls the minimum amount of Wh is needed to be recharged before batcontrol activates battery charging.
+
+## Battery Control Expert Tuning Parameters
+
+```
+battery_control_expert:
+  charge_rate_multiplier: 1.1
+  soften_price_difference_on_charging: false
+  soften_price_difference_on_charging_factor: 5
+  round_price_digits: 4
+  production_offset_percent: 1.0
+```
+
+These expert parameters allow fine-tuning of Batcontrol's behavior. See [Battery Control Expert](https://github.com/muexxl/batcontrol/wiki/battery_control_expert) for detailed explanations of each parameter:
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `charge_rate_multiplier` | float | 1.1 | Multiplier for calculated charge rate to compensate for charging inefficiencies |
+| `soften_price_difference_on_charging` | boolean | false | Enable earlier charging based on more relaxed price difference calculations |
+| `soften_price_difference_on_charging_factor` | integer | 5 | Factor to soften price difference requirements when enabled |
+| `round_price_digits` | integer | 4 | Decimal places for price rounding in comparisons |
+| `production_offset_percent` | float | 1.0 | Multiplier to adjust solar production forecast (1.0 = no change, 0.8 = 80%, etc.) |

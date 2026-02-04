@@ -104,3 +104,21 @@ pvinstallations:
 
 ```
 If evcc is running under HomeAssistant, you should you either `http://homeassistant:7070/api/tariff/grid` or `http://<homeassistant-ip>:7070/api/tariff/grid`
+
+## Adjusting Production Forecasts
+
+### production_offset_percent
+
+If your actual solar production systematically differs from the forecast (e.g., winter snow coverage, panel degradation, or consistently higher performance), you can adjust the entire forecast using the `production_offset_percent` parameter in the `battery_control_expert` section:
+
+```yaml
+battery_control_expert:
+  production_offset_percent: 0.8  # Use 80% of the forecast (20% reduction)
+```
+
+This multiplier is applied to all forecasted values:
+- `1.0` = no adjustment (default)
+- `0.8` = 80% of forecast (useful for winter/snow conditions)
+- `1.1` = 110% of forecast (for systems that consistently outperform)
+
+For detailed information, see [Battery Control Expert - production_offset_percent](https://github.com/muexxl/batcontrol/wiki/battery_control_expert#adjust-solar-production-forecast).
