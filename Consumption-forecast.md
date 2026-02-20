@@ -192,7 +192,7 @@ The entity you specify must:
 - install SunSpec via HACS and configure with the IP from your inverter (see the SunSpec documentation if further informations are needed)
 - Create a template helper as sensor: Settings -> Devices & Services -> Helper -> Create helper -> Template -> Sensor
 - Name: `sensor.energy_consumption`
-State:
+- State:
 ```yaml
 {{
 states('sensor.smartmeter_ac_meter_total_watt_hours_imported') | float -
