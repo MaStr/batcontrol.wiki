@@ -191,7 +191,7 @@ The entity you specify must:
 ### Example Sensor Configuration Using SunSpec Integration
 - install SunSpec via HACS and configure with the IP from your inverter (see the SunSpec documentation if further informations are needed)
 - Create a template helper as sensor: Settings -> Devices & Services -> Helper -> Create helper -> Template -> Sensor
-- Name: `sensor.energy_consumption`
+- Name: e.g. `sensor.energy_consumption` or `sensor.house_energy_total`
 - State:
 
 ```yaml
