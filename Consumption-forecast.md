@@ -193,6 +193,7 @@ The entity you specify must:
 - Create a template helper as sensor: Settings -> Devices & Services -> Helper -> Create helper -> Template -> Sensor
 - Name: `sensor.energy_consumption`
 - State:
+
 ```yaml
 {{
 states('sensor.smartmeter_ac_meter_total_watt_hours_imported') | float -
