@@ -188,6 +188,25 @@ The entity you specify must:
 - Entities without statistics
 - Non-energy entities
 
+### Example Sensor Configuration Using SunSpec Integration
+- install SunSpec via HACS and configure with the IP from your inverter (see the SunSpec documentation if further informations are needed)
+- Create a template helper as sensor: Settings -> Devices & Services -> Helper -> Create helper -> Template -> Sensor
+- Name: `sensor.energy_consumption`
+State:```yaml
+{{
+states('sensor.smartmeter_ac_meter_total_watt_hours_imported') | float -
+states('sensor.smartmeter_ac_meter_total_watt_hours_exported') | float + 
+(states('sensor.inverter_mppt_module_0_lifetime_energy') | float + 
+states('sensor.inverter_mppt_module_1_lifetime_energy') | float + 
+states('sensor.inverter_mppt_module_3_lifetime_energy') | float - 
+states('sensor.inverter_mppt_module_2_lifetime_energy') | float)
+}}
+```
+- Unit of measurement: `kWh`
+- Device class: `Energy`
+- State class: `Total`
+
+
 ### How History Weights Work
 
 The `history_weights` parameter allows you to give more importance to recent data vs. older data.
