@@ -44,7 +44,7 @@ Batcontrol is an intelligent battery management system that optimizes your home 
 
 ### Supported Hardware
 - **Inverters**: Fronius GEN24 series
-- **Dynamic Tariff Providers**: aWATTar, Tibber, EVCC integration
+- **Dynamic Tariff Providers**: aWATTar, Tibber, EVCC integration, 2 Tariff Providers like Octopus
 - **Solar Forecast**: Forecast.Solar, Solar-Prognose.de, EVCC integration
 - **Consumption Forecast**: CSV-based load profiles
 
