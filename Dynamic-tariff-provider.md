@@ -2,7 +2,7 @@ Currently following data providers are available:
 
 * tibber
 * awattar
-* Two Tariff Provider like Octopus
+* Two-Tariff Providers (e.g. Octopus)
 * evcc
 * energyforecast.de
 
@@ -36,9 +36,17 @@ utility:
 
 The calculation is `( marketprice/1000*(1+markup) + fees ) * (1+vat)`
 
-## Two Tariff Provider like Octopus
+## Two-Tariff Providers (e.g. Octopus)
 
-If you have a energy provider with two different tariff zones, you can use this function. In this example your tariff is 0.1734 Euro / kWh between 0:00  and 5:00 (night), and 0.2733 Euro / kWh between 5:00 and 0:00 (day).
+If your energy provider offers two distinct tariff zones (e.g. day/night rates), you can configure batcontrol to optimize battery usage accordingly.
+
+In this example your tariff is 0.1734 Euro / kWh between 0:00  and 5:00 (night), and 0.2733 Euro / kWh between 5:00 and 0:00 (day).
+
+| Tariff | Time Range | Price (Euro / kWh) |
+| -------- | ------- | ------- |
+| Night | 00:00 - 05:00    | 0.1734 |
+| Day | 05:00 - 00:00 | 0.2733 |
+
 
 ```
 utility:
@@ -52,7 +60,7 @@ The charge rate is not evenly distributed across the low price hours automatical
 
 If you prefer a more even distribution and slow charging during the low price hours, you set two
 parameters like this. Caculate the charge rate by dividing your battery capacity during the hours.
-Example: your battery has 10 kWh capacity usable, and your night tariff has 5 hours. 10 kWh / 5 h =
+Example: your battery has 10 kWh capacity usable, and your night tariff has 5 hours. 10000 Wh / 5 h =
 2000 W.
 
 ```
