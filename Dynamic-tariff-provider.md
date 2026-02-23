@@ -2,6 +2,7 @@ Currently following data providers are available:
 
 * tibber
 * awattar
+* Two Tariff Provider like Octopus
 * evcc
 * energyforecast.de
 
@@ -34,6 +35,42 @@ utility:
 ```
 
 The calculation is `( marketprice/1000*(1+markup) + fees ) * (1+vat)`
+
+## Two Tariff Provider like Octopus
+
+If you have a energy provider with two different tariff zones, you can use this function. In this example your tariff is 0.1734 Euro / kWh between 0:00  and 5:00 (night), and 0.2733 Euro / kWh between 5:00 and 0:00 (day).
+
+```
+utility:
+  type: twotariffmode
+  tariff_day: 0.2733 # Euro/kWh
+  tariff_night: 0.1734 # Euro/kWh
+  day_start: 5 # hour of day when day tariff starts
+  day_end: 0 # hour of day when day tariff ends
+```
+The charge rate is not evenly distributed across the low price hours automatically.
+
+If you prefer a more even distribution and slow charging during the low price hours, you set two
+parameters like this. Caculate the charge rate by dividing your battery capacity during the hours.
+Example: your battery has 10 kWh capacity usable, and your night tariff has 5 hours. 10 kWh / 5 h =
+2000 W.
+
+```
+battery_control_expert:
+  soften_price_difference_on_charging: enabled
+inverter:
+  max_grid_charge_rate: 2000
+```
+
+If you prefer a late charging start (=optimize effiency, have battery only short
+time at high SOC), you can adjust the
+
+```
+battery_control_expert:
+  soften_price_difference_on_charging: disabled
+inverter:
+  max_grid_charge_rate: 10000
+```
 
 ## evcc
 If you are running evcc, it can be used to fetch the price information from this endpoint.
