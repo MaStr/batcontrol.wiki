@@ -36,7 +36,7 @@ utility:
 
 The calculation is `( marketprice/1000*(1+markup) + fees ) * (1+vat)`
 
-## Two-Tariff Providers (e.g. Octopus)
+## Two-Tariff Providers (e.g. Octopus) (since 0.7.0)
 
 If your energy provider offers two distinct tariff zones (e.g. day/night rates), you can configure batcontrol to optimize battery usage accordingly.
 
