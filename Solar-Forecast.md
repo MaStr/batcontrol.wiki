@@ -25,7 +25,7 @@ pvinstallations:
 ```
 The **name** must be a unique value.
 
-If a solar forecast provider is not available, batcontrol is running on cached values. It stops working if less then 18 hours of forecast are available. That should be enough to overcome outages.
+If a solar forecast provider is not available, batcontrol is running on cached values. It stops working if less then 12 hours of forecast are available. That should be enough to overcome outages.
 
 
 ## Forecast.Solar (Default)
