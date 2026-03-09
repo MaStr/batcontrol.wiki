@@ -36,46 +36,75 @@ utility:
 
 The calculation is `( marketprice/1000*(1+markup) + fees ) * (1+vat)`
 
-## Two-Tariff Providers (e.g. Octopus) (since 0.7.0)
+## Multi-Zone Tariff Providers (e.g. Octopus, Two-Tariff) (since 0.7.0)
 
-If your energy provider offers two distinct tariff zones (e.g. day/night rates), you can configure batcontrol to optimize battery usage accordingly.
+If your energy provider offers distinct tariff zones (e.g. day/night rates, peak/off-peak), you can configure batcontrol to optimize battery usage accordingly. The `tariff_zones` provider supports up to **3 different price zones**.
 
-In this example your tariff is 0.1734 Euro / kWh between 0:00  and 5:00 (night), and 0.2733 Euro / kWh between 5:00 and 0:00 (day).
+### Two-Zone Example (Day/Night Rates)
+
+In this example your tariff is 0.1734 Euro / kWh between 0:00 and 5:00 (night), and 0.2733 Euro / kWh between 5:00 and 00:00 (day).
 
 | Tariff | Time Range | Price (Euro / kWh) |
 | -------- | ------- | ------- |
 | Night | 00:00 - 05:00    | 0.1734 |
-| Day | 05:00 - 00:00 | 0.2733 |
+| Day | 05:00 - 23:59 | 0.2733 |
 
-
-```
+```yaml
 utility:
-  type: twotariffmode
-  tariff_day: 0.2733 # Euro/kWh
-  tariff_night: 0.1734 # Euro/kWh
-  day_start: 5 # hour of day when day tariff starts
-  day_end: 0 # hour of day when day tariff ends
+  type: tariff_zones
+  tariff_zone_1: 0.2733 # Euro/kWh incl. VAT & fees (day rate)
+  zone_1_hours: 5-23 # Day: hours 5 through 23 
+  tariff_zone_2: 0.1734 # Euro/kWh incl. VAT & fees (night rate)
+  zone_2_hours: 0-4 # Night: hours 0 through 4
 ```
+
+### Three-Zone Example (Peak/Off-Peak/Super-Peak)
+
+For tariffs with three distinct price levels:
+
+```yaml
+utility:
+  type: tariff_zones
+  tariff_zone_1: 0.2733 # Euro/kWh (standard day rate)
+  zone_1_hours: 6-16,21-23 # Standard hours
+  tariff_zone_2: 0.1734 # Euro/kWh (off-peak night rate)
+  zone_2_hours: 0-5 # Night hours
+  tariff_zone_3: 0.3500 # Euro/kWh (peak rate)
+  zone_3_hours: 17-20 # Peak evening hours
+```
+
+### Hour Format Options
+
+The `zone_N_hours` parameter supports flexible formats:
+- **Range**: `7-22` (hours 7 through 22 inclusive)
+- **Comma-separated**: `0,1,2,3,4,5`
+- **Mixed**: `0-5,6,7` or `0-5,23`
+- **Single values**: `12`
+
+**Important**: All 24 hours (0-23) must be assigned to exactly one zone. No hour can appear in multiple zones, and no hour can be missing.
+
+### Charging Behavior Options
+
 The charge rate is not evenly distributed across the low price hours automatically.
 
-If you prefer a more even distribution and slow charging during the low price hours, you set two
-parameters like this. Caculate the charge rate by dividing your battery capacity during the hours.
-Example: your battery has 10 kWh capacity usable, and your night tariff has 5 hours. 10000 Wh / 5 h =
-2000 W.
+#### Option 1: Even Distribution (Slow Charging)
+If you prefer a more even distribution and slow charging during the low price hours, configure these parameters. Calculate the charge rate by dividing your battery capacity by the hours.
 
-```
+Example: your battery has 10 kWh usable capacity, and your low-price tariff has 5 hours. 10000 Wh / 5 h = 2000 W.
+
+```yaml
 battery_control_expert:
-  soften_price_difference_on_charging: enabled
+  soften_price_difference_on_charging: True
 inverter:
   max_grid_charge_rate: 2000
 ```
 
-If you prefer a late charging start (=optimize effiency, have battery only short
-time at high SOC), you can adjust the
+#### Option 2: Late Charging Start (Optimize Efficiency)
+If you prefer a late charging start (optimize efficiency, have battery only short time at high SOC):
 
-```
+```yaml
 battery_control_expert:
-  soften_price_difference_on_charging: disabled
+  soften_price_difference_on_charging: False
 inverter:
   max_grid_charge_rate: 10000
 ```
