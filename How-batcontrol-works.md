@@ -51,7 +51,7 @@ The key metric is **Net Consumption = Consumption - Solar Production**:
 
 ## Decision Logic
 
-Based on the forecasts and current battery state, batcontrol puts your inverter into one of three modes:
+Based on the forecasts and current battery state, batcontrol puts your inverter into one of four modes:
 
 ### Mode 10: DISCHARGE ALLOWED (Normal Operation)
 - **When**: Energy is currently expensive OR battery is sufficiently charged
@@ -60,6 +60,15 @@ Based on the forecasts and current battery state, batcontrol puts your inverter 
   - Surplus solar energy charges battery (respects `max_pv_charge_rate`)
   - Excess energy feeds into grid
 - **Always Active**: When SOC > `always_allow_discharge_limit` (typically 90%)
+
+### Mode 8: LIMIT BATTERY CHARGE RATE (Peak Shaving)
+- **Requires**: version 0.8.0+ , Logic type `next` must be selected in `battery_control.type`
+- **When**: Peak shaving is enabled, PV is producing, and the battery should not fill up too quickly
+- **Behavior**:
+  - Battery **discharge is allowed** (handles household demand normally)
+  - PV charging is **rate-limited** so the battery fills gradually instead of hitting 100% early in the day
+  - Excess PV energy that cannot be stored at the limited rate feeds into the grid
+- **Purpose**: Preserve free battery capacity so the battery can absorb maximal solar energy later in the day, avoiding unnecessary grid feed-in during midday PV peaks
 
 ### Mode 0: AVOID DISCHARGE (Energy Saving)
 - **When**: Prices are rising and stored energy will be more valuable later
