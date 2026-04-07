@@ -108,9 +108,10 @@ If evcc is running under HomeAssistant, you should you either `http://homeassist
 
 ## HomeAssistant Solar Forecast ML
 The [HomeAssistant Solar Forecast ML](https://zara-toorox.github.io/) integration (available via HACS) provides machine learning-based solar forecasts directly from your HomeAssistant instance. This provider requires the HACS integration to be installed first.
+Use the evcc based sensor, which might be additionally enabled in the SolarML Addon. Sensor name is `sensor.solar_forecast_ml_evcc_solar_prognose` . If you have startup issues, define sensor_unit `Wh`.
 
 **Minimum Requirements:**
-- batcontrol version: 0.7.0
+- batcontrol version: 0.7.2
 - HomeAssistant addon minimum version: V16.2.0
 
 The minimum configuration is:
@@ -121,7 +122,7 @@ pvinstallations:
   - name: HA Solar ML Forecast
     base_url: ws://homeassistant.local:8123  # Your HomeAssistant URL
     api_token: eyJ...                        # Long-lived access token from HA Profile
-    entity_id: sensor.solar_forecast_ml_prognose_nachste_stunde  # Forecast sensor entity
+    entity_id: sensor.solar_forecast_ml_evcc_solar_prognose  # Forecast sensor entity
 ```
 
 If you're running batcontrol in a HomeAssistant addon, use `ws://homeassistant:8123` as the base_url. For standalone installations, use your HomeAssistant IP or hostname.
