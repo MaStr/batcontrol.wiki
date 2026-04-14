@@ -40,74 +40,113 @@ The calculation is `( marketprice/1000*(1+markup) + fees ) * (1+vat)`
 
 If your energy provider offers distinct tariff zones (e.g. day/night rates, peak/off-peak), you can configure batcontrol to optimize battery usage accordingly. The `tariff_zones` provider supports up to **3 different price zones**.
 
-### Two-Zone Example (Day/Night Rates)
+## `tariff_zones` — Static & multi-zone tariff
 
-In this example your tariff is 0.1734 Euro / kWh between 0:00 and 5:00 (night), and 0.2733 Euro / kWh between 5:00 and 00:00 (day).
+The `tariff_zones` provider uses a locally configured, fixed price schedule
+instead of an external API. It supports **1, 2, or 3 zones**:
 
-| Tariff | Time Range | Price (Euro / kWh) |
-| -------- | ------- | ------- |
-| Night | 00:00 - 05:00    | 0.1734 |
-| Day | 05:00 - 23:59 | 0.2733 |
+| Zones configured          | Behaviour                                              |
+|---------------------------|--------------------------------------------------------|
+| **1 zone** (static price) | One flat price for every hour of the day              |
+| **2 zones**               | Classic peak / off-peak split                          |
+| **3 zones**               | Peak / shoulder / off-peak                             |
+
+> **Since v0.8.0:** `tariff_zone_2` / `zone_2_hours` are **optional**. In
+> earlier versions zone 2 was mandatory. Configurations written for the old
+> 2-zone-only behaviour keep working unchanged.
+
+This makes it suitable for:
+
+- Users **without a dynamic tariff** who still want peak-shaving (see issue
+  [#318](https://github.com/MaStr/batcontrol/issues/318)).
+- Users with a fixed day / night tariff.
+- Users with a fixed three-period (HT/NT/shoulder) tariff.
+
+### Static price mode (single zone)
+
+> Available since **v0.8.0**.
+
+Set only `tariff_zone_1`. `zone_1_hours` is optional and defaults to all 24
+hours.
 
 ```yaml
 utility:
   type: tariff_zones
-  tariff_zone_1: 0.2733 # Euro/kWh incl. VAT & fees (day rate)
-  zone_1_hours: 5-23 # Day: hours 5 through 23 
-  tariff_zone_2: 0.1734 # Euro/kWh incl. VAT & fees (night rate)
-  zone_2_hours: 0-4 # Night: hours 0 through 4
+  tariff_zone_1: 0.30   # EUR/kWh incl. VAT/fees, applied to every hour
 ```
 
-### Three-Zone Example (Peak/Off-Peak/Super-Peak)
-
-For tariffs with three distinct price levels:
+### Two zones (peak / off-peak)
 
 ```yaml
 utility:
   type: tariff_zones
-  tariff_zone_1: 0.2733 # Euro/kWh (standard day rate)
-  zone_1_hours: 6-16,21-23 # Standard hours
-  tariff_zone_2: 0.1734 # Euro/kWh (off-peak night rate)
-  zone_2_hours: 0-5 # Night hours
-  tariff_zone_3: 0.3500 # Euro/kWh (peak rate)
-  zone_3_hours: 17-20 # Peak evening hours
+  tariff_zone_1: 0.2733   # peak price
+  zone_1_hours: 7-22
+  tariff_zone_2: 0.1734   # off-peak price
+  zone_2_hours: 0-6,23
 ```
 
-### Hour Format Options
-
-The `zone_N_hours` parameter supports flexible formats:
-- **Range**: `7-22` (hours 7 through 22 inclusive)
-- **Comma-separated**: `0,1,2,3,4,5`
-- **Mixed**: `0-5,6,7` or `0-5,23`
-- **Single values**: `12`
-
-**Important**: All 24 hours (0-23) must be assigned to exactly one zone. No hour can appear in multiple zones, and no hour can be missing.
-
-### Charging Behavior Options
-
-The charge rate is not evenly distributed across the low price hours automatically.
-
-#### Option 1: Even Distribution (Slow Charging)
-If you prefer a more even distribution and slow charging during the low price hours, configure these parameters. Calculate the charge rate by dividing your battery capacity by the hours.
-
-Example: your battery has 10 kWh usable capacity, and your low-price tariff has 5 hours. 10000 Wh / 5 h = 2000 W.
+### Three zones (peak / shoulder / off-peak)
 
 ```yaml
-battery_control_expert:
-  soften_price_difference_on_charging: True
-inverter:
-  max_grid_charge_rate: 2000
+utility:
+  type: tariff_zones
+  tariff_zone_1: 0.30
+  zone_1_hours: 9-16
+  tariff_zone_2: 0.15
+  zone_2_hours: 0-6,23
+  tariff_zone_3: 0.22
+  zone_3_hours: 7-8,17-22
 ```
 
-#### Option 2: Late Charging Start (Optimize Efficiency)
-If you prefer a late charging start (optimize efficiency, have battery only short time at high SOC):
+### Configuration reference
 
-```yaml
-battery_control_expert:
-  soften_price_difference_on_charging: False
-inverter:
-  max_grid_charge_rate: 10000
-```
+| Key              | Required                         | Description                                     |
+|------------------|----------------------------------|-------------------------------------------------|
+| `type`           | yes                              | Must be `tariff_zones`                          |
+| `tariff_zone_1`  | **yes**                          | Price for zone 1 in EUR/kWh (incl. VAT & fees)  |
+| `zone_1_hours`   | optional in single-zone mode; required otherwise | Hours assigned to zone 1 |
+| `tariff_zone_2`  | optional since v0.8.0 (paired with `zone_2_hours`) | Price for zone 2          |
+| `zone_2_hours`   | optional since v0.8.0 (paired with `tariff_zone_2`) | Hours assigned to zone 2 |
+| `tariff_zone_3`  | optional (paired with `zone_3_hours`) | Price for zone 3                           |
+| `zone_3_hours`   | optional (paired with `tariff_zone_3`) | Hours assigned to zone 3                  |
+
+#### Hour syntax
+
+`zone_*_hours` accepts flexible formats (may be mixed):
+
+- Single integer: `5`
+- Comma-separated list: `0,1,2,3`
+- Inclusive range: `0-5`  →  `[0, 1, 2, 3, 4, 5]`
+- Mixed: `0-5,6,7`
+- YAML list with any of the above: `[7, 8, '17-22']`
+
+#### Validation rules
+
+- `tariff_zone_1` is always required. All prices must be positive.
+- If `tariff_zone_2` is set, `zone_2_hours` **must** also be set (and vice
+  versa). Same rule applies to zone 3.
+- **Every hour 0–23 must be assigned to exactly one zone** — no gaps, no
+  overlaps. If you configure `zone_1_hours` explicitly in single-zone mode,
+  it must cover the full day (it is **not** auto-extended); omit it to get
+  the default `0-23`.
+- `zone_1_hours` may only be omitted when zones 2 and 3 are also omitted
+  (single-zone / static mode, v0.8.0+).
+
+### Charging behaviour tips
+
+The charge rate is not evenly distributed across low-price hours by default.
+
+- For **more even charging** across low-price hours, enable
+  `soften_price_difference_on_charging` and set `max_grid_charge_rate` to a
+  modest value (e.g. battery capacity ÷ low-price hours).
+- For a **late charging start** (optimise efficiency, keep the battery at
+  high SOC for less time), disable `soften_price_difference_on_charging`.
+
+In pure single-zone (static) mode, prices never differ between hours, so
+price-based scheduling has no effect — use it together with peak-shaving
+(see [#271](https://github.com/MaStr/batcontrol/issues/271)) or fixed
+charging-window settings.
 
 ## evcc
 If you are running evcc, it can be used to fetch the price information from this endpoint.
