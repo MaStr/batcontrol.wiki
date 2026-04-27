@@ -10,7 +10,7 @@ Batcontrol is an intelligent battery management system that optimizes your home 
 
 ### Quick Setup Guide
 1. Start with the [Main Configuration](Batcontrol-Configuration) for basic system settings
-2. Configure your [Inverter](Inverter-Configuration) (Fronius GEN24 supported)
+2. Configure your [Inverter](Inverter-Configuration) (Fronius GEN24, Fronius Modbus, or MQTT supported)
 3. Set up [Dynamic Tariff Provider](Dynamic-tariff-provider) for pricing data
 4. Configure [Solar Forecast](Solar-Forecast) for PV predictions
 5. Set up [Consumption Forecast](Consumption-forecast) for load predictions
@@ -43,7 +43,7 @@ Batcontrol is an intelligent battery management system that optimizes your home 
 ## 📋 Configuration Reference
 
 ### Supported Hardware
-- **Inverters**: Fronius GEN24 series
+- **Inverters**: Fronius GEN24 series, Fronius Modbus TCP, MQTT inverter bridge
 - **Dynamic Tariff Providers**: aWATTar, Tibber, EVCC integration, 2 Tariff Providers like Octopus
 - **Solar Forecast**: Forecast.Solar, Solar-Prognose.de, EVCC integration
 - **Consumption Forecast**: CSV-based load profiles
