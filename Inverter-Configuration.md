@@ -85,6 +85,40 @@ inverter:
 - **fronius_inverter_id**: Optional parameter to specify the inverter ID in the Fronius API. Default is '1'.
 - **fronius_controller_id**: Optional parameter to specify the controller ID in the Fronius API. Default is '0'.
 
+## fronius-modbus
+This enables the Fronius Modbus TCP inverter backend. It controls a Fronius GEN24/BYD battery through SunSpec storage-control registers and does not require inverter web-login credentials.
+
+Enable Modbus TCP in the Fronius inverter web UI before using this backend.
+
+```yaml
+inverter:
+  type: fronius-modbus
+  address: 192.168.0.XX       # Local IP/host of your inverter
+  port: 502                   # Optional, default: 502
+  unit_id: 1                  # Optional, default: 1
+  capacity: 10000             # Required: battery capacity in Wh
+  max_grid_charge_rate: 5000  # Required: maximum grid charge rate in W
+  min_soc: 5                  # Optional, default: 5
+  max_soc: 100                # Optional, default: 100
+  revert_seconds: 0           # Optional, default: 0
+```
+
+### Backup / emergency-power systems
+For systems with backup or emergency-power support, batcontrol should run from a UPS/USV-backed power source. If the public grid fails while restrictive Modbus battery flags are active, batcontrol must remain powered so it can react and reset the Modbus flags.
+
+Optional backup-mode safety settings:
+
+```yaml
+  backup_mode_safety_enabled: true
+  meter_unit_id: 200          # Optional, default: 200
+```
+
+With backup-mode safety enabled, restrictive battery-control writes are only sent while the grid is detected as available. If grid status is off-grid, unknown, or unreadable, batcontrol restores allow-discharge mode instead.
+
+### Notes
+- Do not run multiple tools that write Fronius battery-control Modbus registers at the same time.
+- If you previously changed battery-control registers with another tool, stop that tool and restart the inverter before running batcontrol.
+
 
 ## dummy
 This option is for testing purposes only
