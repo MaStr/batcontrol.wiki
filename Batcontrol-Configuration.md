@@ -79,12 +79,17 @@ battery_control:
   min_price_difference_rel: 0.10
   always_allow_discharge_limit: 0.90
   max_charging_from_grid_limit: 0.89
+  min_grid_charge_soc: 0.55 # optional: grid-charge to this SoC before expensive slots
   min_recharge_amount: 100          
 ```
 Details about the Price configuration can be found on [price difference calculation](https://github.com/muexxl/batcontrol/wiki/Price-difference-calcualtion) page.
 `always_allow_discharge_limit` & `max_charging_from_grid_limit` is explained [here](https://github.com/muexxl/batcontrol/wiki/How-batcontrol-works).
 
 ![Picture of different parameters on battery soc](https://camo.githubusercontent.com/95792e6b6a1da990e2468613cefbcda7cdc53c0805b0ccc9768c3ab2eac013c1/68747470733a2f2f76696c6c61696e2e626974636176652e63632f7e7374727562656c2f626174636f6e74726f6c2f626174746572795f6c696d6974735f706172616d657465722e706e67)
+
+`min_grid_charge_soc` is optional. When set as a ratio, for example `0.55`, batcontrol grid-charges toward this target when charging is economical. Leave it unset to keep the default behavior. To also preserve this target as reserved energy during cheap/pre-expensive windows, enable the expert option `preserve_min_grid_charge_soc`.
+
+If `min_grid_charge_soc` is higher than `max_charging_from_grid_limit`, grid charging cannot reach the configured minimum SoC target. Batcontrol will log a warning in this case; increase `max_charging_from_grid_limit` or lower `min_grid_charge_soc` so the settings correlate.
 
 `min_recharge_amount` controls the minimum amount of Wh is needed to be recharged before batcontrol activates battery charging.
 
@@ -97,6 +102,7 @@ battery_control_expert:
   soften_price_difference_on_charging_factor: 5
   round_price_digits: 4
   production_offset_percent: 1.0
+  preserve_min_grid_charge_soc: false
 ```
 
 These expert parameters allow fine-tuning of Batcontrol's behavior. See [Battery Control Expert](https://github.com/muexxl/batcontrol/wiki/battery_control_expert) for detailed explanations of each parameter:
@@ -108,3 +114,4 @@ These expert parameters allow fine-tuning of Batcontrol's behavior. See [Battery
 | `soften_price_difference_on_charging_factor` | integer | 5 | Factor to soften price difference requirements when enabled |
 | `round_price_digits` | integer | 4 | Decimal places for price rounding in comparisons |
 | `production_offset_percent` | float | 1.0 | Multiplier to adjust solar production forecast (1.0 = no change, 0.8 = 80%, etc.) |
+| `preserve_min_grid_charge_soc` | boolean | false | Also preserve `min_grid_charge_soc` as reserved battery energy during cheap/pre-expensive windows |
