@@ -23,7 +23,7 @@ Batcontrol is an intelligent battery management system that optimizes your home 
 | **Inverter** | Connect to your battery inverter | [Inverter Configuration](Inverter-Configuration) |
 | **Dynamic Tariff** | Get real-time electricity prices | [Dynamic Tariff Provider](Dynamic-tariff-provider) |
 | **Solar Forecast** | Predict solar energy production | [Solar Forecast](Solar-Forecast) |
-| **Consumption Forecast** | Predict energy consumption | [Consumption-forecast) |
+| **Consumption Forecast** | Predict energy consumption | [Consumption-forecast] |
 
 ### Battery Control Logic
 | Feature | Description | Documentation |
