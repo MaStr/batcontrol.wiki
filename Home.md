@@ -86,4 +86,4 @@ config/
 
 📝 **Documentation Status**: This wiki is actively maintained and updated regularly. If you find outdated information or need additional details, please check the latest version or report issues.
 
-🔗 **Project Repository**: [GitHub - Batcontrol](https://github.com/muexxl/batcontrol)
+🔗 **Project Repository**: [GitHub - Batcontrol](https://github.com/MaStr/batcontrol)
